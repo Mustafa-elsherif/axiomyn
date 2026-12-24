@@ -1,0 +1,4 @@
+# Deep vision and measured model
+DINOv2-small is a pretrained Apache-2.0 vision transformer (https://huggingface.co/facebook/dinov2-small). DINOv3 is newer but requires access and acceptance of its license, so it is not substituted silently. The optional benchmark builds a sampled patch-memory bank using frozen DINOv2 features and evaluates a custom bounded sample of VisA PCB images. This is exploratory, not the official VisA split. No results claimed until CI executes. VisA credit: Zou et al., SPot-the-Difference (ECCV 2022), https://github.com/amazon-science/spot-diff, CC BY 4.0. Mirror provenance and selected files are saved as an artifact. No images or model weights are redistributed in the repo.
+
+The measured UCI model export is JSON (standardization statistics, coefficients, intercept, held-out cases), not pickle. It is a current-leakage classifier trained on one rig and should never be used as an equipment-control policy.

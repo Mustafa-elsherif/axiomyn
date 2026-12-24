@@ -1,0 +1,34 @@
+name: Browser UX checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'axiomyn/static/**'
+      - 'tests/browser_smoke.py'
+      - '.github/workflows/browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          uvicorn axiomyn.api:app --host 127.0.0.1 --port 8000 > /tmp/axiomyn.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8000/health && break; sleep 1; done
+          python tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: artifacts/browser/
+          if-no-files-found: warn
