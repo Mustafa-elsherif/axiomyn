@@ -1,6 +1,9 @@
 # Changelog
+## 0.3.0
+- Original mission-control UI, responsive layout and thermal visualization.
+- Reference-based anomaly localization and image heatmap.
+- Conservative fusion of image findings and telemetry recommendations.
+- Request size limit; independent SMT verification; extended tests.
+- Measured-data registry and optional DINOv2 research pipeline.
 ## 0.2.0
-- Shadow-mode API, synthetic model and abstract policy verification.
-- Original responsive interface and source-attributed industrial imagery.
-- Offline real-data hydraulic benchmark pipeline, optional Kafka bridge.
-- Protected event ingestion, security boundaries and deployment files.
+- Initial shadow-mode API, synthetic model, hydraulic benchmark and deployment.
