@@ -12,6 +12,7 @@ from .store import Store
 from .vision import inspect_image, compare_images
 from .assurance import fuse, forecast, proof_fusion
 from .limits import BodyLimit
+from .hydraulic import model_info, infer
 from . import __version__
 
 class SensorInput(BaseModel):
@@ -26,6 +27,10 @@ class SensorInput(BaseModel):
 class ImageInput(BaseModel):
     model_config=ConfigDict(extra="forbid")
     image_base64:str=Field(max_length=2_670_000)
+
+class MeasuredInput(BaseModel):
+    model_config=ConfigDict(extra="forbid",allow_inf_nan=False)
+    features:list[float]=Field(min_length=40,max_length=40)
 
 class CompareInput(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -72,6 +77,12 @@ def create_app(db_path=None,api_key=None):
             event=app.state.engine.evaluate(Telemetry(**data.telemetry.model_dump()),persist=False)
             return fuse(event,visual)
         except (ValueError,OSError,binascii.Error,Warning) as exc: raise HTTPException(400,"Invalid or unsupported image pair") from exc
+    @app.get("/api/demo/hydraulic/model")
+    def measured_model(): return model_info()
+    @app.post("/api/demo/hydraulic/predict")
+    def measured_predict(data:MeasuredInput):
+        try: return infer(data.features)
+        except ValueError as exc: raise HTTPException(400,str(exc)) from exc
     @app.get("/api/demo/capabilities")
     def capabilities():
         return dict(version=__version__,mode="SHADOW",policy_cases=app.state.proof_count,fusion_cases=app.state.fusion_proof_count,vision="registered-reference-v2",deep_vision="offline research adapter",execution=False,persistence="disabled for public preview",protected_api_enabled=bool(token))

@@ -23,6 +23,9 @@ Open http://localhost:8000. Cloud demo: https://axiomyn-demo.onrender.com (free 
 ## Measured data
 Download the UCI dataset as described in [data provenance](docs/DATA.md), then run `python -m scripts.hydraulic_benchmark /path/to/extracted`. The measured benchmark completed on GitHub Actions: [report](benchmarks/hydraulic-report.json) · [workflow](https://github.com/Mustafa-elsherif/axiomyn/actions/runs/51668834839). On 489 held-out stable cycles, logistic regression achieved ROC-AUC 1.000 and balanced accuracy 1.000; random forest achieved ROC-AUC 1.000 and balanced accuracy 0.8625. This is current leakage classification on a single test rig, not prospective failure prediction or independent field validation. The online model is trained only on synthetic data.
 
+## Live measured-model inference
+The measured UCI logistic model is now served from a transparent JSON export of fitted parameters. Six held-out measured cycles are available in Mission Control; `POST /api/demo/hydraulic/predict` accepts 40 features in the published order. This model classifies current leakage from the measured rig, not future faults, and is isolated from the physical-policy simulation. [Export workflow](https://github.com/Mustafa-elsherif/axiomyn/actions/runs/51672284211).
+
 ## Mission Control v0.3
 New interactive visual comparison, decision fusion, 60-second thermal trace, measured benchmark panel, API capabilities and SMT invariant checks. [Release notes](docs/RELEASE_03.md).
 
