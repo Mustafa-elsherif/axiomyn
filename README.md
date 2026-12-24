@@ -10,7 +10,7 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn axiomyn.api:app --reload
 ```
-Open http://localhost:8000. The public demo is stateless and synthetic. Set a strong AXIOMYN_API_KEY to enable protected events, audit and image inspection. Swagger is at /docs. Docker: `docker compose up --build`.
+Open http://localhost:8000. Cloud demo: https://axiomyn-demo.onrender.com (free service; availability depends on deployment status). The public demo is stateless and synthetic. Set a strong AXIOMYN_API_KEY to enable protected events, audit and image inspection. Swagger is at /docs. Docker: `docker compose up --build`.
 
 ## Components
 - MLP risk proposal, logistic baseline and held-out synthetic benchmark.
@@ -21,7 +21,7 @@ Open http://localhost:8000. The public demo is stateless and synthetic. Set a st
 - Docker and Render blueprint.
 
 ## Measured data
-Download the UCI dataset as described in [data provenance](docs/DATA.md), then run `python -m scripts.hydraulic_benchmark /path/to/extracted`. The real-data benchmark has not been run; no real-world accuracy claim. The online model is trained only on synthetic data.
+Download the UCI dataset as described in [data provenance](docs/DATA.md), then run `python -m scripts.hydraulic_benchmark /path/to/extracted`. The measured benchmark completed on GitHub Actions: [report](benchmarks/hydraulic-report.json) · [workflow](https://github.com/Mustafa-elsherif/axiomyn/actions/runs/51668834839). On 489 held-out stable cycles, logistic regression achieved ROC-AUC 1.000 and balanced accuracy 1.000; random forest achieved ROC-AUC 1.000 and balanced accuracy 0.8625. This is current leakage classification on a single test rig, not prospective failure prediction or independent field validation. The online model is trained only on synthetic data.
 
 ## Tests
 ```bash
