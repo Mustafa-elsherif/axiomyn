@@ -1,0 +1,8 @@
+const $=id=>document.getElementById(id);
+const set=(id,v)=>{$(id).textContent=v};
+async function api(path,options={}){const r=await fetch(path,options);if(!r.ok)throw Error("Request failed ("+r.status+")");return r.json()}
+async function metrics(){try{const m=await api("/api/demo/metrics");set("proof",m.policy_cases_verified);set("auc",m.model.roc_auc.toFixed(3));set("connection","● SERVICE ONLINE")}catch(e){set("connection","SERVICE UNAVAILABLE")}}
+function show(d){set("verdict",d.recommendation);set("risk",d.risk===null?"—":(100*d.risk).toFixed(1)+"%");set("projected",d.projected_temperature===null?"—":d.projected_temperature.toFixed(1)+"°C");$("riskbar").style.width=(100*(d.risk??0))+"%";set("proposal",d.proposal);set("decision",d.recommendation);set("reason",d.reason);$("sources").replaceChildren();for(const e of d.evidence){const row=document.createElement("div"),title=document.createElement("strong"),p=document.createElement("p");title.textContent=e.id+" / illustrative SOP";p.textContent=e.text;row.append(title,p);$("sources").append(row)}}
+$("sensor").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const d=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(d))if(k!=="asset")d[k]=Number(d[k]);show(await api("/api/demo/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}))}catch(err){set("reason",err.message)}finally{b.disabled=false}};
+$("critical").onclick=()=>{const f=$("sensor").elements;f.temperature.value=105;f.vibration.value=14;f.pressure.value=17;f.load.value=.9;f.age_seconds.value=0};
+metrics();
