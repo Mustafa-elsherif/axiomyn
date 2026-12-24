@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: axiomyn-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: AXIOMYN_API_KEY
+        generateValue: true
