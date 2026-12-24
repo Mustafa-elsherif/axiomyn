@@ -1,0 +1,31 @@
+name: Measured hydraulic benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/hydraulic_benchmark.py'
+      - '.github/workflows/measured-data.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download UCI source
+        run: |
+          mkdir -p data/hydraulic
+          curl --fail --location --retry 3 --max-time 240 'https://archive.ics.uci.edu/static/public/447/condition%2Bmonitoring%2Bof%2Bhydraulic%2Bsystems.zip' -o data/hydraulic.zip
+          unzip -q data/hydraulic.zip -d data/hydraulic
+      - run: python -m scripts.hydraulic_benchmark data/hydraulic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydraulic-measured-report
+          path: artifacts/hydraulic-report.json
+          if-no-files-found: error
