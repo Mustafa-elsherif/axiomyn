@@ -14,6 +14,9 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: pip install -r requirements-proof.txt
       - run: python -m scripts.prove_policy
+      - run: python -m axiomyn.fetch_weights
       - run: python -m pytest -q
+        env:
+          AXIOMYN_TEST_DEEP: '1'
       - run: python -m scripts.benchmark
       - run: docker build -t axiomyn:ci .

@@ -1,0 +1,13 @@
+{
+  "model": "facebook/dinov2-small",
+  "method": "frozen patch embeddings with sampled normal memory bank",
+  "train_images": 16,
+  "test_images": 24,
+  "roc_auc": 0.9861111111111112,
+  "average_precision": 0.988095238095238,
+  "device": "cpu",
+  "limitations": "Offline research; no calibrated production threshold or pixel-level benchmark.",
+  "workflow": "https://github.com/Mustafa-elsherif/axiomyn/actions/runs/51672284210",
+  "dataset": "VisA PCB1, CC BY 4.0, custom seeded exploratory subset",
+  "source_commit": "491d5f1944a09ab55b386cdb5d5f7ce0b1335035"
+}

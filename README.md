@@ -26,6 +26,9 @@ Download the UCI dataset as described in [data provenance](docs/DATA.md), then r
 ## Live measured-model inference
 The measured UCI logistic model is now served from a transparent JSON export of fitted parameters. Six held-out measured cycles are available in Mission Control; `POST /api/demo/hydraulic/predict` accepts 40 features in the published order. This model classifies current leakage from the measured rig, not future faults, and is isolated from the physical-policy simulation. [Export workflow](https://github.com/Mustafa-elsherif/axiomyn/actions/runs/51672284211).
 
+## Deep visual intelligence
+The Docker image includes a checksum-verified 24.4 MB quantized DINOv2 ONNX model (upstream Apache-2.0 DINOv2, ONNX Community export). The interactive deep comparison uses aligned patch cosine distance; it is not calibrated or used for physical decisions. Offline frozen-feature VisA PCB1 research used 16 normal training images and 24 held-out images (ROC-AUC 0.9861, AP 0.9881). [Report](benchmarks/deep-vision-report.json) · [workflow](https://github.com/Mustafa-elsherif/axiomyn/actions/runs/51672284210). The offline memory bank metric does not validate the paired ONNX endpoint.
+
 ## Mission Control v0.3
 New interactive visual comparison, decision fusion, 60-second thermal trace, measured benchmark panel, API capabilities and SMT invariant checks. [Release notes](docs/RELEASE_03.md).
 
@@ -40,4 +43,4 @@ python -m scripts.benchmark
 [Architecture](docs/ARCHITECTURE.md) · [Design & image credits](docs/DESIGN.md) · [Data](docs/DATA.md) · [Security](SECURITY.md)
 
 ## Limitations
-Not certified industrial control. No LLM generation, self-evolving agents, hardware-backed confidential computing, production-grade multi-tenancy or proven large-scale throughput. The public vision model uses a registered-reference comparison rather than a universal trained defect detector; the offline DINOv2 pipeline requires evaluation. Demo rules are illustrative. Free cloud storage may be ephemeral. Third-party datasets, images and fonts retain their own licenses. All project code rights reserved pending owner's license choice.
+Not certified industrial control. No LLM generation, self-evolving agents, hardware-backed confidential computing, production-grade multi-tenancy or proven large-scale throughput. The public vision model uses a registered-reference comparison rather than a universal trained defect detector; the offline DINOv2 pipeline was evaluated on a small exploratory VisA subset. Demo rules are illustrative. Free cloud storage may be ephemeral. Third-party datasets, images and fonts retain their own licenses. All project code rights reserved pending owner's license choice.

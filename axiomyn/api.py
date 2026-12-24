@@ -13,6 +13,7 @@ from .vision import inspect_image, compare_images
 from .assurance import fuse, forecast, proof_fusion
 from .limits import BodyLimit
 from .hydraulic import model_info, infer
+from .deep_runtime import available, compare_deep, DeepBusy
 from . import __version__
 
 class SensorInput(BaseModel):
@@ -70,6 +71,12 @@ def create_app(db_path=None,api_key=None):
     def compare(data:CompareInput):
         try: return compare_images(decode_image(data.reference_base64),decode_image(data.image_base64))
         except (ValueError,OSError,binascii.Error,Warning) as exc: raise HTTPException(400,"Invalid or unsupported image pair") from exc
+    @app.post("/api/demo/deep-compare")
+    def deep_compare(data:CompareInput):
+        if not available(): raise HTTPException(503,"Deep vision weights unavailable")
+        try: return compare_deep(decode_image(data.reference_base64),decode_image(data.image_base64))
+        except DeepBusy as exc: raise HTTPException(429,"Deep vision is busy; retry") from exc
+        except (ValueError,OSError,binascii.Error,Warning) as exc: raise HTTPException(400,"Invalid or unsupported image pair") from exc
     @app.post("/api/demo/fusion")
     def fusion(data:FusionInput):
         try:
@@ -85,7 +92,7 @@ def create_app(db_path=None,api_key=None):
         except ValueError as exc: raise HTTPException(400,str(exc)) from exc
     @app.get("/api/demo/capabilities")
     def capabilities():
-        return dict(version=__version__,mode="SHADOW",policy_cases=app.state.proof_count,fusion_cases=app.state.fusion_proof_count,vision="registered-reference-v2",deep_vision="offline research adapter",execution=False,persistence="disabled for public preview",protected_api_enabled=bool(token))
+        return dict(version=__version__,mode="SHADOW",policy_cases=app.state.proof_count,fusion_cases=app.state.fusion_proof_count,vision="registered-reference-v2",deep_vision="ONNX DINOv2 available" if available() else "offline research adapter",execution=False,persistence="disabled for public preview",protected_api_enabled=bool(token))
     @app.get("/api/metrics",dependencies=auth)
     def metrics(): return dict(model=app.state.metrics,policy_cases_verified=app.state.proof_count,audit=app.state.store.audit(),mode="SHADOW")
     @app.post("/api/events",dependencies=auth,status_code=201)
