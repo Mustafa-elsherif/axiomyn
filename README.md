@@ -15,13 +15,16 @@ Open http://localhost:8000. Cloud demo: https://axiomyn-demo.onrender.com (free 
 ## Components
 - MLP risk proposal, logistic baseline and held-out synthetic benchmark.
 - Finite symbolic policy (128 abstract combinations checked), illustrative thermal twin, evidence retrieval.
-- Stateless responsive decision lab; authenticated hash-linked SQLite events and image-screening baseline.
+- Stateless responsive decision lab; authenticated hash-linked SQLite events and reference-based image anomaly localization, heatmap and conservative sensor/vision fusion.
 - Optional Kafka ingestion adapter with at-least-once semantics.
 - Independent measured-data pipeline for UCI hydraulic rig pump condition, with ordered holdout and data hashes.
 - Docker and Render blueprint.
 
 ## Measured data
 Download the UCI dataset as described in [data provenance](docs/DATA.md), then run `python -m scripts.hydraulic_benchmark /path/to/extracted`. The measured benchmark completed on GitHub Actions: [report](benchmarks/hydraulic-report.json) · [workflow](https://github.com/Mustafa-elsherif/axiomyn/actions/runs/51668834839). On 489 held-out stable cycles, logistic regression achieved ROC-AUC 1.000 and balanced accuracy 1.000; random forest achieved ROC-AUC 1.000 and balanced accuracy 0.8625. This is current leakage classification on a single test rig, not prospective failure prediction or independent field validation. The online model is trained only on synthetic data.
+
+## Mission Control v0.3
+New interactive visual comparison, decision fusion, 60-second thermal trace, measured benchmark panel, API capabilities and SMT invariant checks. [Release notes](docs/RELEASE_03.md).
 
 ## Tests
 ```bash
@@ -34,4 +37,4 @@ python -m scripts.benchmark
 [Architecture](docs/ARCHITECTURE.md) · [Design & image credits](docs/DESIGN.md) · [Data](docs/DATA.md) · [Security](SECURITY.md)
 
 ## Limitations
-Not certified industrial control. No LLM generation, self-evolving agents, hardware-backed confidential computing, production-grade multi-tenancy or proven large-scale throughput. The image detector is a simple threshold baseline. Demo rules are illustrative. Free cloud storage may be ephemeral. Third-party datasets, images and fonts retain their own licenses. All project code rights reserved pending owner's license choice.
+Not certified industrial control. No LLM generation, self-evolving agents, hardware-backed confidential computing, production-grade multi-tenancy or proven large-scale throughput. The public vision model uses a registered-reference comparison rather than a universal trained defect detector; the offline DINOv2 pipeline requires evaluation. Demo rules are illustrative. Free cloud storage may be ephemeral. Third-party datasets, images and fonts retain their own licenses. All project code rights reserved pending owner's license choice.

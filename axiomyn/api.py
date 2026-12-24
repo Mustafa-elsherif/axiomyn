@@ -9,7 +9,9 @@ from .domain import Telemetry,exhaustive_check
 from .model import train
 from .service import Engine
 from .store import Store
-from .vision import inspect_image
+from .vision import inspect_image, compare_images
+from .assurance import fuse, forecast, proof_fusion
+from .limits import BodyLimit
 from . import __version__
 
 class SensorInput(BaseModel):
@@ -25,6 +27,17 @@ class ImageInput(BaseModel):
     model_config=ConfigDict(extra="forbid")
     image_base64:str=Field(max_length=2_670_000)
 
+class CompareInput(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    reference_base64:str=Field(min_length=1,max_length=2_670_000)
+    image_base64:str=Field(min_length=1,max_length=2_670_000)
+
+class FusionInput(CompareInput):
+    telemetry:SensorInput
+
+def decode_image(value):
+    return base64.b64decode(value,validate=True)
+
 def create_app(db_path=None,api_key=None):
     token=api_key if api_key is not None else os.getenv("AXIOMYN_API_KEY","")
     @asynccontextmanager
@@ -34,8 +47,10 @@ def create_app(db_path=None,api_key=None):
         app.state.store=Store(db_path or os.getenv("AXIOMYN_DB","data/axiomyn.db"))
         app.state.engine=Engine(model,app.state.store)
         app.state.proof_count=exhaustive_check()
+        app.state.fusion_proof_count=proof_fusion()
         yield
     app=FastAPI(title="Axiomyn | Industrial decision assurance",version=__version__,lifespan=lifespan)
+    app.add_middleware(BodyLimit, max_bytes=5_600_000)
     def authorize(x_api_key:str|None=Header(default=None)):
         if not token: raise HTTPException(503,"Write API disabled; configure AXIOMYN_API_KEY")
         if not secrets.compare_digest((x_api_key or "").encode(),token.encode()): raise HTTPException(401,"Invalid API key")
@@ -46,6 +61,20 @@ def create_app(db_path=None,api_key=None):
     def demo_metrics(): return dict(model=app.state.metrics,policy_cases_verified=app.state.proof_count,mode="SHADOW")
     @app.post("/api/demo/evaluate")
     def demo(data:SensorInput): return app.state.engine.evaluate(Telemetry(**data.model_dump()),persist=False)
+    @app.post("/api/demo/compare")
+    def compare(data:CompareInput):
+        try: return compare_images(decode_image(data.reference_base64),decode_image(data.image_base64))
+        except (ValueError,OSError,binascii.Error,Warning) as exc: raise HTTPException(400,"Invalid or unsupported image pair") from exc
+    @app.post("/api/demo/fusion")
+    def fusion(data:FusionInput):
+        try:
+            visual=compare_images(decode_image(data.reference_base64),decode_image(data.image_base64))
+            event=app.state.engine.evaluate(Telemetry(**data.telemetry.model_dump()),persist=False)
+            return fuse(event,visual)
+        except (ValueError,OSError,binascii.Error,Warning) as exc: raise HTTPException(400,"Invalid or unsupported image pair") from exc
+    @app.get("/api/demo/capabilities")
+    def capabilities():
+        return dict(version=__version__,mode="SHADOW",policy_cases=app.state.proof_count,fusion_cases=app.state.fusion_proof_count,vision="registered-reference-v2",deep_vision="offline research adapter",execution=False,persistence="disabled for public preview",protected_api_enabled=bool(token))
     @app.get("/api/metrics",dependencies=auth)
     def metrics(): return dict(model=app.state.metrics,policy_cases_verified=app.state.proof_count,audit=app.state.store.audit(),mode="SHADOW")
     @app.post("/api/events",dependencies=auth,status_code=201)
@@ -60,7 +89,7 @@ def create_app(db_path=None,api_key=None):
         except (ValueError,OSError,binascii.Error,Warning) as exc: raise HTTPException(400,"Invalid or unsupported image") from exc
     root=Path(__file__).parent/"static"
     app.mount("/static",StaticFiles(directory=root),name="static")
-    @app.get("/",include_in_schema=False)
+    @app.api_route("/",methods=["GET","HEAD"],include_in_schema=False)
     def index(): return FileResponse(root/"index.html")
     return app
 app=create_app()
