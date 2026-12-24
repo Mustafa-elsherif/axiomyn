@@ -1,0 +1,29 @@
+name: Measured data lakehouse
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/lakehouse.py'
+      - 'requirements-data.txt'
+      - '.github/workflows/lakehouse.yml'
+permissions:
+  contents: read
+jobs:
+  lakehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-data.txt
+      - run: |
+          mkdir -p data/hydraulic
+          curl --fail --location --retry 3 --max-time 240 'https://archive.ics.uci.edu/static/public/447/condition%2Bmonitoring%2Bof%2Bhydraulic%2Bsystems.zip' -o data/hydraulic.zip
+          unzip -q data/hydraulic.zip -d data/hydraulic
+      - run: python -m scripts.lakehouse data/hydraulic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measured-feature-lake
+          path: artifacts/lakehouse/

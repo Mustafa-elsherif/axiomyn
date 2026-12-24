@@ -76,6 +76,7 @@ def create_app(db_path=None,api_key=None):
         if not available(): raise HTTPException(503,"Deep vision weights unavailable")
         try: return compare_deep(decode_image(data.reference_base64),decode_image(data.image_base64))
         except DeepBusy as exc: raise HTTPException(429,"Deep vision is busy; retry") from exc
+        except RuntimeError as exc: raise HTTPException(503,"Deep model runtime unavailable") from exc
         except (ValueError,OSError,binascii.Error,Warning) as exc: raise HTTPException(400,"Invalid or unsupported image pair") from exc
     @app.post("/api/demo/fusion")
     def fusion(data:FusionInput):
