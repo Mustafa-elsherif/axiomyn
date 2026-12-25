@@ -57,4 +57,4 @@ python -m scripts.hydraulic_benchmark /path/to/the/uci/files
 
 Not certified, not a control system, and not tested in a factory. The four-signal lab uses synthetic data and illustrative rules. The thermal curve is a simple model without calibration. The vision score has no calibrated threshold.
 
-Made by [Mustafa ElSherif](https://github.com/Mustafa-elsherif). Datasets, images, fonts and the DINOv2 weights keep [their own licences](docs/MODEL_LICENSES.md).
+Made by [Mustafa ElSherif](https://github.com/Mustafa-elsherif). Code under the [MIT licence](LICENSE). Datasets, images, fonts and the DINOv2 weights keep [their own licences](docs/MODEL_LICENSES.md).
