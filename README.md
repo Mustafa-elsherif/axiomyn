@@ -2,11 +2,17 @@
 
 **A second opinion for industrial decisions: a model proposes, fixed rules check, and nothing is ever switched on or off.**
 
-[**Open the demo**](https://axiomyn-demo.onrender.com) · [API](https://axiomyn-demo.onrender.com/docs) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [Security](SECURITY.md)
+[**Open the demo**](https://axiomyn-demo.onrender.com) · [API](https://axiomyn-demo.onrender.com/docs) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [Security](SECURITY.md) · [Releases](https://github.com/Mustafa-elsherif/axiomyn/releases)
 
 *The demo runs on a free server that sleeps. The first visit takes about a minute.*
 
 A machine reports its temperature, vibration, pressure and load. Axiomyn estimates the risk, passes the estimate through safety rules that can only make it more careful, and shows every step of how it got there. It works in shadow mode: it has no way to control equipment.
+
+| Try this in the demo | What you see |
+|---|---|
+| **Critical scenario**, then **Evaluate decision** | The network proposes to inspect. The rules overrule it and ask to stop, with the reason beside it. Execution stays disabled |
+| **Load synthetic demo pair**, then **Compare images** | The one place where two pictures of a part differ, marked on the picture |
+| **Run measured inference** | The chance of a leak in a cycle of the real rig that the model never saw, beside what was recorded |
 
 ## What is in it
 
