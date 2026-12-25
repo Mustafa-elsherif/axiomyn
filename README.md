@@ -4,8 +4,6 @@
 
 [**Open the demo**](https://axiomyn-demo.onrender.com) · [API](https://axiomyn-demo.onrender.com/docs) · [Architecture](docs/ARCHITECTURE.md) · [Data](docs/DATA.md) · [Security](SECURITY.md)
 
-[![Axiomyn's mission control, with a robot arm on a production line behind its four measures](docs/page.webp)](https://axiomyn-demo.onrender.com)
-
 *The demo runs on a free server that sleeps. The first visit takes about a minute.*
 
 A machine reports its temperature, vibration, pressure and load. Axiomyn estimates the risk, passes the estimate through safety rules that can only make it more careful, and shows every step of how it got there. It works in shadow mode: it has no way to control equipment.
