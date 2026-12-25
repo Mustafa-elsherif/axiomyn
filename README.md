@@ -10,6 +10,8 @@ A machine reports its temperature, vibration, pressure and load. Axiomyn estimat
 
 ## What is in it
 
+![How it works. Signals: Temperature, vibration, pressure and load. Risk model: A small network, with a logistic baseline beside it. Safety rules: They can only make the answer more careful. All 128 combinations are checked (Raises an alarm, never lowers one). Evidence: The rule and the passage behind each decision. Shadow log: Hash-linked. Nothing is ever switched on or off.](docs/diagrams/how-it-works.webp)
+
 | Part | What it does |
 |---|---|
 | **Risk model** | A small neural network with a logistic baseline beside it, trained on synthetic signals and labelled so on the page |
@@ -20,6 +22,8 @@ A machine reports its temperature, vibration, pressure and load. Axiomyn estimat
 | **Data** | Parquet and DuckDB over the measured signals, and an optional Kafka reader |
 
 ## What was measured
+
+![What was measured on real data. ROC AUC. 0.5 is a coin toss, 1 is perfect. One rig and one circuit board.](docs/diagrams/results.webp)
 
 | Test | Data | Result |
 |---|---|---|
